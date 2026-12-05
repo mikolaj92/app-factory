@@ -702,9 +702,9 @@ alone proves nothing. After each invocation, `LOKAY_TEST_EXIT_CODE` records its
 exit code and cwd (124 for timeout, 127 for launch failure).
 Each `PROJECT_TEST_RESULT=` JSON line records the actual argv, cwd, child PID
 and exit code. A null PID means launch failed; a PID alone does not prove
-that tests passed. These status lines do not replace pytest summaries. Root
-`conftest.py` points `PLAYWRIGHT_BROWSERS_PATH` at the checkout's `.playwright`
-directory for every pytest run; that directory is ignored by Git.
+that tests passed. These status lines do not replace pytest summaries. Root pytest
+loads `app_factory.pytest_chromium`, which points `PLAYWRIGHT_BROWSERS_PATH` at
+the checkout's `.playwright` directory; Git ignores that directory.
 
 Optional browser isolation (issue #9) skips unless Playwright is installed:
 
