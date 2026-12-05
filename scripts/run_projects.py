@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Run both project suites with isolated environments and actual cwd markers.
-
-A marker is not proof of
-success: each following pytest invocation must produce its own passing summary.
-Each invocation checks its lock and has a bounded execution time.
-"""
-
 from __future__ import annotations
 
 import argparse
