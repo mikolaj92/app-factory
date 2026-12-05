@@ -702,15 +702,14 @@ alone proves nothing. After each invocation, `LOKAY_TEST_EXIT_CODE` records its
 exit code and cwd (124 for timeout, 127 for launch failure).
 Each `PROJECT_TEST_RESULT=` JSON line records the actual argv, cwd, child PID
 and exit code. A null PID means launch failed; a PID alone does not prove
-that tests passed. These status lines do not replace pytest summaries. Chromium resolves to the
-checkout-local `.playwright` directory through the `app_factory.browser_path` pytest plugin, which
-overrides inherited `PLAYWRIGHT_BROWSERS_PATH`; only `playwright install` needs that variable.
+that tests passed. These status lines do not replace pytest summaries. The `app_factory.browser_path`
+pytest plugin points every `uv run pytest` at the checkout-local `.playwright` directory, overriding
+any inherited `PLAYWRIGHT_BROWSERS_PATH`, and installs Chromium there when it is missing.
 
-Optional browser isolation (issue #9) skips unless Playwright is installed:
+Optional browser isolation (issue #9) needs the browser extra:
 
 ```bash
 uv sync --extra browser
-PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright" uv run playwright install chromium
 uv run pytest tests/test_browser_chrome.py tests/test_browser_errors.py tests/test_browser_runs.py
 ```
 
