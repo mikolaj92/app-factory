@@ -662,7 +662,7 @@ Installation is not test execution. Validate the two projects separately:
 # Repository root: full suite, including browsers, and all public extras
 uv lock --check
 uv sync --frozen --all-extras
-PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright" uv run --locked playwright install --with-deps chromium
+uv run --locked playwright install --with-deps chromium
 uv run --locked --all-extras pytest -q
 uv run --locked ruff check .
 uv run --locked python scripts/refresh_platform_assets.py --check-http-releases
@@ -672,7 +672,7 @@ uv build
 (cd examples/multi_user_bom && uv lock --check && uv sync --frozen --all-extras && uv run --locked --all-extras pytest -q)
 ```
 
-`uv run --locked python scripts/run_projects.py` installs Chromium into the root `.playwright` directory, then runs both full suites.
+After setup, `uv run --locked python scripts/run_projects.py` runs both full suites.
 CI executes `uv run --locked --all-extras pytest -q` directly in two steps:
 repository root, then `examples/multi_user_bom`, each with its own environment.
 It disables uv env-file loading in both projects.
@@ -702,14 +702,15 @@ alone proves nothing. After each invocation, `LOKAY_TEST_EXIT_CODE` records its
 exit code and cwd (124 for timeout, 127 for launch failure).
 Each `PROJECT_TEST_RESULT=` JSON line records the actual argv, cwd, child PID
 and exit code. A null PID means launch failed; a PID alone does not prove
-that tests passed. These status lines do not replace pytest summaries. The `app_factory.browser_path`
-pytest plugin points every `uv run pytest` at the checkout-local `.playwright` directory, overriding
-any inherited `PLAYWRIGHT_BROWSERS_PATH`, and installs Chromium there when it is missing.
+that tests passed. These status lines do not replace pytest summaries. For checkout-local Chromium downloads, set
+`PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright"` during installation and execution;
+the downloaded browser directory is ignored by Git.
 
-Optional browser isolation (issue #9) needs the browser extra:
+Optional browser isolation (issue #9) skips unless Playwright is installed:
 
 ```bash
 uv sync --extra browser
+uv run playwright install chromium
 uv run pytest tests/test_browser_chrome.py tests/test_browser_errors.py tests/test_browser_runs.py
 ```
 

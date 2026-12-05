@@ -19,7 +19,6 @@ jobs:
       # Resolve against each project, never reuse an inherited root environment.
       UV_PROJECT_ENVIRONMENT: .venv
       UV_NO_ENV_FILE: "1"
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
