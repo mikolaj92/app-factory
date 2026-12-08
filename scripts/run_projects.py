@@ -54,10 +54,15 @@ def main() -> int:
         # Keep that bypass disabled for child and nested uv commands alike.
         env["UV_NO_ENV_FILE"] = "1"
         env["UV_PROJECT_ENVIRONMENT"] = str(project / ".venv")
-        for stage, argv in (
-            ("SYNC", ["uv", "sync", "--locked", "--all-extras"]),
-            ("TEST", ["uv", "run", "--locked", "--all-extras", "pytest"]),
-        ):
+        env["PLAYWRIGHT_BROWSERS_PATH"] = str(ROOT / ".playwright")
+        stages = [("SYNC", ["uv", "sync", "--locked", "--all-extras"])]
+        if project == ROOT:
+            stages.append((
+                "BROWSER",
+                ["uv", "run", "--locked", "--all-extras", "playwright", "install", "chromium"],
+            ))
+        stages.append(("TEST", ["uv", "run", "--locked", "--all-extras", "pytest"]))
+        for stage, argv in stages:
             print(f"LOKAY_{stage}_CWD={project}", flush=True)
             process = None
             try:
