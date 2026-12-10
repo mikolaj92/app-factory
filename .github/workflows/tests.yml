@@ -36,8 +36,9 @@ jobs:
       - name: Install root extras
         if: ${{ !cancelled() }}
         run: uv sync --locked --all-extras
-      - run: uv run --locked --all-extras playwright install --with-deps chromium
+      - name: Install checkout-local Chromium
         if: ${{ !cancelled() }}
+        run: uv run --locked --all-extras python -m app_factory.browser_env install chromium --with-deps
       - name: Check all projects
         if: ${{ !cancelled() }}
         shell: bash
