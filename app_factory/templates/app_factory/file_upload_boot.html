@@ -25,21 +25,31 @@
     (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), String(template || '')
   );
 
+  const owns = (form, element) => Boolean(element) && (!element.form || element.form === form);
+
+  const control = (form, marker) => {
+    const selector = `[data-app-file-${marker}]`;
+    for (const element of form.querySelectorAll(selector)) if (owns(form, element)) return element;
+    for (const element of form.elements) if (element.matches(selector)) return element;
+    return null;
+  };
+
   const init = (field) => {
     if (!field || field.dataset.appFileUploadReady === 'true') return;
     field.dataset.appFileUploadReady = 'true';
-    const form = field.closest('form');
+    const picker = field.querySelector('[data-app-file-input]');
+    if (!picker) return;
+    const form = picker.form || field.closest('form');
     if (!form) return;
-    const input = field.querySelector('[data-app-file-input]');
+    const input = picker;
     const dropzone = field.querySelector('[data-app-file-dropzone]');
     const list = field.querySelector('[data-app-file-list]');
-    const status = form.querySelector('[data-app-file-status]');
-    const submit = form.querySelector('[data-app-file-submit]');
-    const confirmed = form.querySelector('[data-app-file-confirmed-count]');
-    const progress = form.querySelector('[data-app-file-progress]');
-    const bar = form.querySelector('[data-app-file-progress-bar]');
-    const progressLabel = form.querySelector('[data-app-file-progress-label]');
-    if (!input) return;
+    const status = control(form, 'status');
+    const submit = control(form, 'submit');
+    const confirmed = control(form, 'confirmed-count');
+    const progress = control(form, 'progress');
+    const bar = control(form, 'progress-bar');
+    const progressLabel = control(form, 'progress-label');
 
     const setStatus = (text, state = '') => {
       if (!status) return;
@@ -87,40 +97,81 @@
       });
     }
 
-    const validate = (event) => {
+    const check = (event) => {
       const files = Array.from(input.files || []);
-      if (!files.length && input.required) { event.preventDefault(); setStatus(field.dataset.labelEmpty, 'error'); return; }
+      if (!files.length && input.required) { if (event) event.preventDefault(); setStatus(field.dataset.labelEmpty, 'error'); return false; }
       const max = Number.parseInt(field.dataset.maxBytes || '', 10);
       const oversized = Number.isFinite(max) ? files.filter((file) => file.size > max) : [];
-      if (oversized.length) { event.preventDefault(); setStatus(message(field.dataset.labelTooLarge, { file: oversized.map((f) => f.name).join(', ') }), 'error'); return; }
+      if (oversized.length) { if (event) event.preventDefault(); setStatus(message(field.dataset.labelTooLarge, { file: oversized.map((f) => f.name).join(', ') }), 'error'); return false; }
       const wrong = files.filter((file) => !accepts(file, field.dataset.accept));
-      if (wrong.length) { event.preventDefault(); setStatus(message(field.dataset.labelWrongType, { file: wrong.map((f) => f.name).join(', ') }), 'error'); return; }
-      if (files.length > 1 && confirmed && confirmed.value !== String(files.length)) {
+      if (wrong.length) { if (event) event.preventDefault(); setStatus(message(field.dataset.labelWrongType, { file: wrong.map((f) => f.name).join(', ') }), 'error'); return false; }
+      return true;
+    };
+
+    const entry = {
+      submit: (event) => {
+        if (!check(event)) return;
+        const files = Array.from(input.files || []);
+        if (files.length < 2 || !confirmed || confirmed.value === String(files.length)) return;
+        if (form.hasAttribute('hx-post')) return;
         event.preventDefault();
         if (window.confirm(message(field.dataset.labelConfirm, { count: files.length }))) {
           confirmed.value = String(files.length);
           form.requestSubmit();
         }
-      }
+      },
+      boundary: (event, ctx, granted) => {
+        if (!check(event)) return;
+        const files = Array.from(input.files || []);
+        if (files.length > 1 && confirmed && confirmed.value !== String(files.length)) {
+          if (!window.confirm(message(field.dataset.labelConfirm, { count: files.length }))) { event.preventDefault(); return; }
+          confirmed.value = String(files.length);
+          granted.push(confirmed);
+        }
+        const body = ctx && ctx.request && ctx.request.body;
+        if (!(body instanceof FormData) || !input.name) return;
+        body.delete(input.name);
+        for (const file of files) body.append(input.name, file);
+        if (confirmed && confirmed.name) body.set(confirmed.name, String(files.length));
+      },
+      reset: () => {
+        if (submit) { submit.removeAttribute('aria-busy'); submit.disabled = input.required && !(input.files && input.files.length); }
+        if (progress) progress.hidden = true;
+        if (bar) bar.value = 0;
+        if (progressLabel) progressLabel.textContent = '0%';
+      },
     };
-    form.addEventListener('submit', validate);
 
-    form.addEventListener('htmx:before:request', (event) => {
-      validate(event);
-      if (event.defaultPrevented) return;
-      if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); }
-      if (progress) progress.hidden = false;
-      if (bar) bar.removeAttribute('value');
-      if (progressLabel) progressLabel.textContent = '';
-    });
-    const reset = () => {
-      if (submit) { submit.removeAttribute('aria-busy'); submit.disabled = input.required && !(input.files && input.files.length); }
-      if (progress) progress.hidden = true;
-      if (bar) bar.value = 0;
-      if (progressLabel) progressLabel.textContent = '0%';
-    };
-    form.addEventListener('htmx:after:request', reset);
-    form.addEventListener('htmx:finally:request', reset);
+    if (form.dataset.appFileUploadBound !== 'true') {
+      form.dataset.appFileUploadBound = 'true';
+      form._appFileUploadEntries = [entry];
+      form.addEventListener('submit', (event) => {
+        for (const registered of form._appFileUploadEntries) registered.submit(event);
+      });
+      form.addEventListener('htmx:before:request', (event) => {
+        const ctx = event.detail && event.detail.ctx;
+        const granted = [];
+        for (const registered of form._appFileUploadEntries) {
+          registered.boundary(event, ctx, granted);
+          if (event.defaultPrevented) break;
+        }
+        if (event.defaultPrevented) {
+          for (const consented of granted) consented.value = '';
+          return;
+        }
+        if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); }
+        if (progress) progress.hidden = false;
+        if (bar) bar.removeAttribute('value');
+        if (progressLabel) progressLabel.textContent = '';
+      });
+      const reset = () => {
+        for (const registered of form._appFileUploadEntries) registered.reset();
+      };
+      form.addEventListener('htmx:after:request', reset);
+      form.addEventListener('htmx:finally:request', reset);
+    } else {
+      form._appFileUploadEntries.push(entry);
+    }
     render();
   };
 
@@ -133,5 +184,3 @@
   if (document.readyState !== 'loading') initAll();
 })();
 </script>
-
-
