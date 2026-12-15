@@ -1,53 +1,367 @@
-diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
-index 076ee49..6d08186 100644
---- a/.github/workflows/tests.yml
-+++ b/.github/workflows/tests.yml
-@@ -36,7 +36,7 @@ jobs:
-       - name: Install root extras
-         if: ${{ !cancelled() }}
-         run: uv sync --locked --all-extras
--      - run: uv run --locked --all-extras playwright install --with-deps chromium
-+      - run: uv run --locked --all-extras python -m app_factory.browser_env install --with-deps chromium
-         if: ${{ !cancelled() }}
-       - name: Check all projects
-         if: ${{ !cancelled() }}
-diff --git a/pyproject.toml b/pyproject.toml
-index 87c9698..153f9b8 100644
---- a/pyproject.toml
-+++ b/pyproject.toml
-@@ -56,3 +56,4 @@ include = ["app_factory", "README.md", "COMPAT.md", "bom", "pyproject.toml"]
- [tool.pytest.ini_options]
- pythonpath = ["."]
- testpaths = ["tests"]
-+addopts = "-p app_factory.browser_env"
-diff --git a/app_factory/browser_env.py b/app_factory/browser_env.py
+diff --git a/scripts/run_projects.py b/scripts/run_projects.py
+index cf1f4af..0d7b2a9 100644
+--- a/scripts/run_projects.py
++++ b/scripts/run_projects.py
+@@ -1,10 +1,4 @@
+ #!/usr/bin/env python3
+-"""Run both project suites with isolated environments and actual cwd markers.
+-
+-Setup (including Chromium) remains a separate step. A marker is not proof of
+-success: each following pytest invocation must produce its own passing summary.
+-Each invocation checks its lock and has a bounded execution time.
+-"""
+ 
+ from __future__ import annotations
+ 
+diff --git a/.check-evidence/after-bom-pytest.log b/.check-evidence/after-bom-pytest.log
 new file mode 100644
-index 0000000..f8760c0
+index 0000000..0b07a43
 --- /dev/null
-+++ b/app_factory/browser_env.py
-@@ -0,0 +1,25 @@
-+from __future__ import annotations
++++ b/.check-evidence/after-bom-pytest.log
+@@ -0,0 +1,21 @@
++NAME=after-bom-pytest
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/examples/multi_user_bom
++CMD=sh -c 'echo "LOKAY_TEST_CWD=$PWD" && uv run pytest'
++ENV_SET=UV_CACHE_DIR=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.runtime/uv-cache
++ENV_UNSET=PLAYWRIGHT_BROWSERS_PATH (present in parent: no)
++EXIT=0
++--- output ---
++LOKAY_TEST_CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/examples/multi_user_bom
++============================= test session starts ==============================
++platform darwin -- Python 3.14.3, pytest-9.1.1, pluggy-1.6.0
++rootdir: /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/examples/multi_user_bom
++configfile: pyproject.toml
++testpaths: tests
++plugins: anyio-4.14.2
++collected 15 items
 +
-+import os
-+import subprocess
-+import sys
-+from pathlib import Path
++tests/test_adapter_composition.py .....                                  [ 33%]
++tests/test_bom_integration.py .........                                  [ 93%]
++tests/test_thin_host.py .                                                [100%]
 +
-+BROWSER_DIR = Path(__file__).resolve().parents[1] / ".playwright"
++============================== 15 passed in 0.72s ==============================
+diff --git a/.check-evidence/after-root-pytest.log b/.check-evidence/after-root-pytest.log
+new file mode 100644
+index 0000000..1623727
+--- /dev/null
++++ b/.check-evidence/after-root-pytest.log
+@@ -0,0 +1,155 @@
++NAME=after-root-pytest
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=sh -c 'echo "LOKAY_TEST_CWD=$PWD" && uv run pytest'
++ENV_SET=UV_CACHE_DIR=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.runtime/uv-cache
++ENV_UNSET=PLAYWRIGHT_BROWSERS_PATH (present in parent: no)
++EXIT=1
++--- output ---
++LOKAY_TEST_CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++============================= test session starts ==============================
++platform darwin -- Python 3.14.3, pytest-9.1.1, pluggy-1.6.0
++rootdir: /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++configfile: pyproject.toml
++testpaths: tests
++plugins: anyio-4.15.1
++collected 327 items
 +
++tests/test_adapters.py ........                                          [  2%]
++tests/test_artifact_label.py ..                                          [  3%]
++tests/test_bom_pin_diff.py .....                                         [  4%]
++tests/test_browser_chrome.py ......                                      [  6%]
++tests/test_browser_errors.py .........                                   [  9%]
++tests/test_browser_runs.py ....                                          [ 10%]
++tests/test_cdn.py ..........                                             [ 13%]
++tests/test_chrome_contract.py ....                                       [ 14%]
++tests/test_compat_bom_pins.py ....F                                      [ 16%]
++tests/test_example_storybook.py ....................                     [ 22%]
++tests/test_fastapi.py .................                                  [ 27%]
++tests/test_file_upload.py ............                                   [ 31%]
++tests/test_host_conformance.py .............                             [ 35%]
++tests/test_http_stack.py .                                               [ 35%]
++tests/test_identity_route_conformance.py .......                         [ 37%]
++tests/test_identity_shells.py ..........                                 [ 40%]
++tests/test_intake.py .......................................             [ 52%]
++tests/test_lism_layout.py ..                                             [ 53%]
++tests/test_minimal_host.py ..                                            [ 53%]
++tests/test_multi_user_bom.py ....                                        [ 55%]
++tests/test_platform.py ......................                            [ 61%]
++tests/test_product.py ........................s                          [ 69%]
++tests/test_product_checkout.py .                                         [ 69%]
++tests/test_runs.py ..................................................... [ 85%]
++......................                                                   [ 92%]
++tests/test_shared_mechanisms.py ...............                          [ 97%]
++tests/test_shared_pin_contract.py .........                              [100%]
 +
-+def pytest_configure(config) -> None:
-+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(BROWSER_DIR)
++=================================== FAILURES ===================================
++________________________ test_preferred_bom_tags_exist _________________________
 +
++    def test_preferred_bom_tags_exist() -> None:
++        import subprocess
++        import tomllib as toml
++    
++        pins = _bom_pins()
++        bom = toml.loads(BOM_PATH.read_text(encoding="utf-8"))
++        project = toml.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
++        assert pins["app-factory"] == f"v{project['project']['version']}"
++>       listed = subprocess.run(
++            ["git", "tag", "--list", pins["app-factory"]],
++            cwd=REPO_ROOT,
++            check=True,
++            capture_output=True,
++            text=True,
++        ).stdout.split()
 +
-+def main(argv: list[str] | None = None) -> int:
-+    args = list(sys.argv[1:] if argv is None else argv)
-+    if not args or args[0] != "install":
-+        print("usage: python -m app_factory.browser_env install [ARGS]", file=sys.stderr)
-+        return 2
-+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(BROWSER_DIR)
-+    return subprocess.call([sys.executable, "-m", "playwright", *args])
++tests/test_compat_bom_pins.py:92: 
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 +
++input = None, capture_output = True, timeout = None, check = True
++popenargs = (['git', 'tag', '--list', 'v0.7.9'],)
++kwargs = {'cwd': PosixPath('/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree'), 'text': True, 'stdout': -1, 'stderr': -1}
 +
-+if __name__ == "__main__":
-+    raise SystemExit(main())
++    def run(*popenargs,
++            input=None, capture_output=False, timeout=None, check=False, **kwargs):
++        """Run command with arguments and return a CompletedProcess instance.
++    
++        The returned instance will have attributes args, returncode, stdout and
++        stderr. By default, stdout and stderr are not captured, and those attributes
++        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
++        or pass capture_output=True to capture both.
++    
++        If check is True and the exit code was non-zero, it raises a
++        CalledProcessError. The CalledProcessError object will have the return code
++        in the returncode attribute, and output & stderr attributes if those streams
++        were captured.
++    
++        If timeout (seconds) is given and the process takes too long,
++         a TimeoutExpired exception will be raised.
++    
++        There is an optional argument "input", allowing you to
++        pass bytes or a string to the subprocess's stdin.  If you use this argument
++        you may not also use the Popen constructor's "stdin" argument, as
++        it will be used internally.
++    
++        By default, all communication is in bytes, and therefore any "input" should
++        be bytes, and the stdout and stderr will be bytes. If in text mode, any
++        "input" should be a string, and stdout and stderr will be strings decoded
++        according to locale encoding, or by "encoding" if set. Text mode is
++        triggered by setting any of text, encoding, errors or universal_newlines.
++    
++        The other arguments are the same as for the Popen constructor.
++        """
++        if input is not None:
++            if kwargs.get('stdin') is not None:
++                raise ValueError('stdin and input arguments may not both be used.')
++            kwargs['stdin'] = PIPE
++    
++        if capture_output:
++            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
++                raise ValueError('stdout and stderr arguments may not be used '
++                                 'with capture_output.')
++            kwargs['stdout'] = PIPE
++            kwargs['stderr'] = PIPE
++    
++        with Popen(*popenargs, **kwargs) as process:
++            try:
++                stdout, stderr = process.communicate(input, timeout=timeout)
++            except TimeoutExpired as exc:
++                process.kill()
++                if _mswindows:
++                    # Windows accumulates the output in a single blocking
++                    # read() call run on child threads, with the timeout
++                    # being done in a join() on those threads.  communicate()
++                    # _after_ kill() is required to collect that and add it
++                    # to the exception.
++                    exc.stdout, exc.stderr = process.communicate()
++                else:
++                    # POSIX _communicate already populated the output so
++                    # far into the TimeoutExpired exception.
++                    process.wait()
++                raise
++            except:  # Including KeyboardInterrupt, communicate handled that.
++                process.kill()
++                # We don't call process.wait() as .__exit__ does that for us.
++                raise
++            retcode = process.poll()
++            if check and retcode:
++>               raise CalledProcessError(retcode, process.args,
++                                         output=stdout, stderr=stderr)
++E               subprocess.CalledProcessError: Command '['git', 'tag', '--list', 'v0.7.9']' returned non-zero exit status 1.
++
++/Users/mini-m4-0/.local/share/uv/python/cpython-3.14.3-macos-aarch64-none/lib/python3.14/subprocess.py:577: CalledProcessError
++=============================== warnings summary ===============================
++tests/test_identity_route_conformance.py::test_existing_host_cannot_shadow_configured_identity[/portal/sign-in]
++tests/test_identity_route_conformance.py::test_existing_host_cannot_shadow_configured_identity[/portal/{page}]
++tests/test_identity_route_conformance.py::test_existing_host_cannot_shadow_configured_identity[/portal/{rest:path}]
++  /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/tests/test_identity_route_conformance.py:30: FastAPIDeprecationWarning: The `root_path` parameter is deprecated. Configure the server's root path instead, for example with `fastapi run --root-path /api/v1`.
++    app = FastAPI(root_path="/proxy")
++
++tests/test_identity_route_conformance.py::test_disjoint_methods_and_later_catchall_are_valid
++  /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/tests/test_identity_route_conformance.py:70: FastAPIDeprecationWarning: The `root_path` parameter is deprecated. Configure the server's root path instead, for example with `fastapi run --root-path /api/v1`.
++    app = FastAPI(root_path="/proxy")
++
++-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
++=========================== short test summary info ============================
++FAILED tests/test_compat_bom_pins.py::test_preferred_bom_tags_exist - subproc...
++============ 1 failed, 325 passed, 1 skipped, 4 warnings in 46.98s =============
+diff --git a/.check-evidence/chromium-install-entry.log b/.check-evidence/chromium-install-entry.log
+new file mode 100644
+index 0000000..1411fb7
+--- /dev/null
++++ b/.check-evidence/chromium-install-entry.log
+@@ -0,0 +1,10 @@
++NAME=chromium-install-entry
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=sh -c 'grep -n "browser_env install" .github/workflows/tests.yml; grep -n "addopts" pyproject.toml; grep -n "BROWSER_DIR\|PLAYWRIGHT_BROWSERS_PATH" app_factory/browser_env.py'
++EXIT=0
++--- output ---
++39:      - run: uv run --locked --all-extras python -m app_factory.browser_env install --with-deps chromium
++59:addopts = "-p app_factory.browser_env"
++8:BROWSER_DIR = Path(__file__).resolve().parents[1] / ".playwright"
++12:    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(BROWSER_DIR)
++20:    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(BROWSER_DIR)
+diff --git a/.check-evidence/install-chromium.log b/.check-evidence/install-chromium.log
+new file mode 100644
+index 0000000..c740c3c
+--- /dev/null
++++ b/.check-evidence/install-chromium.log
+@@ -0,0 +1,46 @@
++NAME=install-chromium
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=uv run --locked --all-extras python -m app_factory.browser_env install --with-deps chromium
++ENV_SET=UV_CACHE_DIR=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.runtime/uv-cache
++ENV_UNSET=PLAYWRIGHT_BROWSERS_PATH (present in parent: no)
++EXIT=0
++--- output ---
++Downloading Chrome for Testing 153.0.8010.12 (playwright chromium v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/mac-arm64/chrome-mac-arm64.zip
++|                                                                                |   0% of 182.1 MiB
++|■■■■■■■■                                                                        |  10% of 182.1 MiB
++|■■■■■■■■■■■■■■■■                                                                |  20% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 182.1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 182.1 MiB
++Chrome for Testing 153.0.8010.12 (playwright chromium v1243) downloaded to /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.playwright/chromium-1243
++Downloading FFmpeg (playwright ffmpeg v1011) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-mac-arm64.zip
++|                                                                                |   1% of 1 MiB
++|■■■■■■■■                                                                        |  10% of 1 MiB
++|■■■■■■■■■■■■■■■■                                                                |  21% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  41% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  61% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1 MiB
++FFmpeg (playwright ffmpeg v1011) downloaded to /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.playwright/ffmpeg-1011
++Downloading Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/mac-arm64/chrome-headless-shell-mac-arm64.zip
++|                                                                                |   0% of 94.3 MiB
++|■■■■■■■■                                                                        |  10% of 94.3 MiB
++|■■■■■■■■■■■■■■■■                                                                |  20% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 94.3 MiB
++|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 94.3 MiB
++Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.playwright/chromium_headless_shell-1243
+diff --git a/.check-evidence/root-lock-check.log b/.check-evidence/root-lock-check.log
+new file mode 100644
+index 0000000..8a38790
+--- /dev/null
++++ b/.check-evidence/root-lock-check.log
+@@ -0,0 +1,7 @@
++NAME=root-lock-check
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=uv lock --check
++ENV_SET=UV_CACHE_DIR=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.runtime/uv-cache
++EXIT=0
++--- output ---
++Resolved 39 packages in 2ms
+diff --git a/.check-evidence/ruff-check-all-extras.log b/.check-evidence/ruff-check-all-extras.log
+new file mode 100644
+index 0000000..b53c7bc
+--- /dev/null
++++ b/.check-evidence/ruff-check-all-extras.log
+@@ -0,0 +1,18 @@
++NAME=ruff-check-all-extras
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=uv run --locked --all-extras ruff check .
++ENV_SET=UV_CACHE_DIR=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.runtime/uv-cache
++EXIT=0
++--- output ---
++Downloading pygments (1.2MiB)
++Downloading playwright (41.0MiB)
++Downloading uvloop (1.4MiB)
++Downloading ruff (8.8MiB)
++Downloading pydantic-core (1.9MiB)
++ Downloaded uvloop
++ Downloaded pygments
++ Downloaded pydantic-core
++ Downloaded ruff
++ Downloaded playwright
++Installed 34 packages in 20ms
++All checks passed!
+diff --git a/.check-evidence/ruff-check-writable-cache.log b/.check-evidence/ruff-check-writable-cache.log
+new file mode 100644
+index 0000000..b68753a
+--- /dev/null
++++ b/.check-evidence/ruff-check-writable-cache.log
+@@ -0,0 +1,13 @@
++NAME=ruff-check-writable-cache
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=uv run --locked ruff check .
++ENV_SET=UV_CACHE_DIR=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree/.runtime/uv-cache
++EXIT=2
++--- output ---
++Using CPython 3.14.3
++Creating virtual environment at: .venv
++   Building app-factory @ file:///Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++      Built app-factory @ file:///Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++Installed 3 packages in 1ms
++error: Failed to spawn: `ruff`
++  Caused by: No such file or directory (os error 2)
+diff --git a/.check-evidence/ruff-check.log b/.check-evidence/ruff-check.log
+new file mode 100644
+index 0000000..4da19cc
+--- /dev/null
++++ b/.check-evidence/ruff-check.log
+@@ -0,0 +1,7 @@
++NAME=ruff-check
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=uv run --locked ruff check .
++EXIT=2
++--- output ---
++error: Failed to initialize cache at `/Users/mini-m4-0/.lokay/uv-cache`
++  Caused by: failed to open file `/Users/mini-m4-0/.lokay/uv-cache/sdists-v9/.git`: Operation not permitted (os error 1)
+diff --git a/.check-evidence/run-projects-diff-hygiene.log b/.check-evidence/run-projects-diff-hygiene.log
+new file mode 100644
+index 0000000..6571ef2
+--- /dev/null
++++ b/.check-evidence/run-projects-diff-hygiene.log
+@@ -0,0 +1,21 @@
++NAME=run-projects-diff-hygiene
++CWD=/Users/mini-m4-0/.lokay/harness2/runs/mikolaj92__app-factory/executions/8209b7685edb97bfeea1174d7f2aea2e2bd2c1b67e8a931f850c262eb795a9ab/worktree
++CMD=sh -c 'git diff -- scripts/run_projects.py; added=$(git diff -- scripts/run_projects.py | grep -E "^\+" | grep -v "^+++" | grep -cE "^\+ *#|^\+ *\"\"\"" || true); echo "ADDED_COMMENT_OR_DOCSTRING_LINES=$added"'
++EXIT=0
++--- output ---
++diff --git a/scripts/run_projects.py b/scripts/run_projects.py
++index cf1f4af..0d7b2a9 100644
++--- a/scripts/run_projects.py
+++++ b/scripts/run_projects.py
++@@ -1,10 +1,4 @@
++ #!/usr/bin/env python3
++-"""Run both project suites with isolated environments and actual cwd markers.
++-
++-Setup (including Chromium) remains a separate step. A marker is not proof of
++-success: each following pytest invocation must produce its own passing summary.
++-Each invocation checks its lock and has a bounded execution time.
++-"""
++ 
++ from __future__ import annotations
++ 
++ADDED_COMMENT_OR_DOCSTRING_LINES=0
