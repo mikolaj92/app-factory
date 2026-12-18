@@ -662,7 +662,7 @@ Installation is not test execution. Validate the two projects separately:
 # Repository root: full suite, including browsers, and all public extras
 uv lock --check
 uv sync --frozen --all-extras
-uv run --locked --all-extras python -m app_factory.browser_env install chromium
+uv run --locked --all-extras python -m app_factory.browser_env install --with-deps chromium
 uv run --locked --all-extras pytest -q
 uv run --locked ruff check .
 uv run --locked python scripts/refresh_platform_assets.py --check-http-releases
@@ -710,7 +710,7 @@ Optional browser isolation (issue #9) skips unless Chromium is installed there:
 
 ```bash
 uv sync --extra browser
-uv run --locked python -m app_factory.browser_env install chromium
+uv run --locked python -m app_factory.browser_env install --with-deps chromium
 uv run pytest tests/test_browser_chrome.py tests/test_browser_errors.py tests/test_browser_runs.py
 ```
 
