@@ -706,7 +706,7 @@ that tests passed. These status lines do not replace pytest summaries. For check
 `python -m app_factory.browser_env install <browser>`, which derives the location
 from the repo; the downloaded browser directory is ignored by Git.
 
-Optional browser isolation (issue #9) skips unless Playwright is installed:
+Optional browser isolation (issue #9) skips only without Playwright; a Chromium missing from that directory is provisioned at session start:
 
 ```bash
 uv sync --extra browser

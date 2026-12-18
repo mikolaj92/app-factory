@@ -1,12 +1,40 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 BROWSERS_DIR = Path(__file__).resolve().parent.parent / ".playwright"
 
 os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(BROWSERS_DIR)
+
+
+def _downloaded() -> bool:
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return True
+    with sync_playwright() as playwright:
+        return Path(playwright.chromium.executable_path).exists()
+
+
+def ensure_browser() -> None:
+    if _downloaded():
+        return
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "app_factory.browser_env", "install", "chromium"],
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return
+
+
+def pytest_configure(config) -> None:
+    if config.getoption("--collect-only", default=False):
+        return
+    ensure_browser()
 
 
 def main(argv: list[str] | None = None) -> int:
