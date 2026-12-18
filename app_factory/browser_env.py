@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -17,6 +18,19 @@ def configure() -> Path:
 def install(targets: list[str]) -> int:
     configure()
     return subprocess.call([sys.executable, "-m", "playwright", "install", *targets])
+
+
+def prepare() -> int:
+    if importlib.util.find_spec("playwright") is None:
+        return 0
+    try:
+        return install(["chromium"])
+    except SystemExit:
+        return 0
+
+
+def pytest_configure(config) -> int:
+    return prepare()
 
 
 def main(argv: list[str] | None = None) -> int:
