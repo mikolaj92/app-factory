@@ -17,6 +17,13 @@ def install(targets: list[str]) -> int:
     return subprocess.call([sys.executable, "-m", "playwright", "install", *targets])
 
 
+def ensure_browser() -> int:
+    configure()
+    if next(BROWSERS_DIR.glob("chromium_headless_shell-*"), None) is not None:
+        return 0
+    return install(["chromium"])
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] == "install":
@@ -26,7 +33,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def pytest_configure() -> None:
-    configure()
+    status = ensure_browser()
+    if status:
+        import pytest
+
+        pytest.exit(f"{__name__}: playwright install exited {status}", returncode=status)
 
 
 if __name__ == "__main__":
